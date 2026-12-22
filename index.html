@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Monte no Claude um agente de viagem que guarda quatro memorias suas e fica melhor a cada viagem. Presente da Monique Wasserman.">
+<meta property="og:title" content="Agente de Viagem que Lembra">
+<meta property="og:description" content="Monte no Claude um agente de viagem que fica melhor a cada viagem. Presente da Monique Wasserman.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✈️</text></svg>">
+<title>Agente de Viagem que Lembra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Doto:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --azul:#0057B8;
+  --azul-fundo:#EAF1FA;
+  --laranja:#FF6B2B;
+  --laranja-fundo:#FFF1EA;
+  --rosa:#FF3E8A;
+  --rosa-fundo:#FFEDF4;
+  --branco:#FFFFFF;
+  --quase:#F4F6F9;
+  --tinta:#16202E;
+  --mute:#6B7686;
+  --linha:#E1E7F0;
+
+  --ft:'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --fd:'Doto', 'Courier New', monospace;
+  --fc:'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  --raio:14px;
+  --sombra:0 6px 20px rgba(0,87,184,.10);
+  --sombra-leve:0 2px 8px rgba(22,32,46,.07);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--quase);
+  color:var(--tinta);
+  font-family:var(--fc);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{ max-width:780px; margin:0 auto; padding:38px 20px 70px; }
+
+/* ---------- capa ---------- */
+.capa{
+  background:var(--branco);
+  border-radius:var(--raio);
+  box-shadow:var(--sombra);
+  overflow:hidden;
+  margin-bottom:26px;
+}
+.capa-corpo{ padding:30px 30px 32px; }
+.kicker{
+  font-family:var(--fd); font-weight:700;
+  font-size:14px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--laranja); margin:0 0 10px;
+}
+h1{
+  font-family:var(--ft); font-weight:700;
+  font-size:clamp(31px,5.6vw,44px); line-height:1.04;
+  color:var(--azul); margin:0; letter-spacing:-.015em;
+  text-wrap:balance;
+}
+.tracos{ display:flex; gap:6px; margin:20px 0 22px; }
+.tracos span{ width:34px; height:6px; border-radius:999px; display:block; }
+.tracos span:nth-child(1){ background:var(--azul); }
+.tracos span:nth-child(2){ background:var(--laranja); }
+.tracos span:nth-child(3){ background:var(--rosa); }
+.lead{ font-size:18px; line-height:1.55; margin:0 0 14px; }
+p{ margin:0 0 14px; }
+.capa-corpo p:last-child{ margin-bottom:0; }
+
+/* ---------- as quatro memórias ---------- */
+.memorias{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0 22px; }
+.mem{ border-radius:12px; padding:15px 15px 16px; border:1px solid var(--linha); }
+.mem:nth-child(1){ background:var(--azul-fundo); border-color:#CFE0F3; }
+.mem:nth-child(2){ background:var(--quase); border-color:var(--linha); }
+.mem:nth-child(3){ background:var(--laranja-fundo); border-color:#FFDCC8; }
+.mem:nth-child(4){ background:var(--rosa-fundo); border-color:#FFD3E4; }
+.mem span{
+  font-family:var(--fd); font-weight:700; font-size:12.5px;
+  letter-spacing:.05em; text-transform:uppercase; display:block; margin-bottom:5px;
+}
+.mem:nth-child(1) span{ color:var(--azul); }
+.mem:nth-child(2) span{ color:var(--mute); }
+.mem:nth-child(3) span{ color:var(--laranja); }
+.mem:nth-child(4) span{ color:var(--rosa); }
+.mem strong{ font-family:var(--ft); font-weight:700; font-size:16px; display:block; margin-bottom:4px; line-height:1.2; }
+.mem p{ margin:0; font-size:14px; line-height:1.4; }
+@media (max-width:760px){ .memorias{ grid-template-columns:1fr 1fr; } }
+@media (max-width:440px){ .memorias{ grid-template-columns:1fr; } }
+
+/* ---------- janelas ---------- */
+.janela{
+  background:var(--branco);
+  border-radius:var(--raio);
+  box-shadow:var(--sombra-leve);
+  overflow:hidden;
+  margin-bottom:22px;
+}
+.janela-barra{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 14px; color:#fff;
+  font-family:var(--fd); font-size:13.5px;
+}
+.b-azul{ background:var(--azul); }
+.b-laranja{ background:var(--laranja); }
+.b-rosa{ background:var(--rosa); }
+.b-mac{ background:var(--quase); border-bottom:1px solid var(--linha); color:var(--mute); }
+.controles{ display:flex; gap:12px; opacity:.85; font-family:var(--fc); font-size:13px; }
+.mac-dots{ display:flex; gap:7px; }
+.mac-dots i{ width:11px; height:11px; border-radius:50%; display:block; }
+.mac-dots i:nth-child(1){ background:var(--rosa); }
+.mac-dots i:nth-child(2){ background:var(--laranja); }
+.mac-dots i:nth-child(3){ background:var(--azul); }
+.janela-corpo{ padding:24px 26px 26px; }
+
+h2{
+  font-family:var(--ft); font-weight:700;
+  font-size:23px; line-height:1.15; color:var(--tinta);
+  margin:0 0 6px; text-wrap:balance;
+}
+.sub{ color:var(--mute); font-size:15.5px; margin:0 0 16px; }
+h3{ font-family:var(--ft); font-weight:600; font-size:17px; color:var(--azul); margin:0 0 6px; }
+
+ul.simples{ margin:0 0 14px; padding-left:20px; }
+ul.simples li{ margin-bottom:7px; }
+
+ol.passos{ list-style:none; counter-reset:p; margin:0; padding:0; }
+ol.passos > li{
+  counter-increment:p; position:relative;
+  padding-left:44px; padding-bottom:22px;
+  border-left:2px solid var(--linha); margin-left:14px;
+}
+ol.passos > li:last-child{ border-left:2px solid transparent; padding-bottom:0; }
+ol.passos > li::before{
+  content:counter(p);
+  position:absolute; left:-15px; top:-3px;
+  width:28px; height:28px; border-radius:50%;
+  background:var(--azul); color:#fff;
+  font-family:var(--ft); font-weight:700; font-size:14px;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* ---------- prompt ---------- */
+.prompt{
+  border:1px solid var(--linha); border-radius:12px;
+  overflow:hidden; margin:14px 0 16px; background:var(--quase);
+}
+.prompt-topo{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:8px 10px 8px 14px; background:var(--branco);
+  border-bottom:1px solid var(--linha);
+}
+.prompt-nome{ font-family:var(--fd); font-size:13px; color:var(--mute); letter-spacing:.03em; }
+.copiar{
+  font-family:var(--ft); font-weight:600; font-size:14px;
+  background:var(--laranja); color:#fff;
+  border:0; border-radius:8px; padding:7px 15px; cursor:pointer;
+  box-shadow:var(--sombra-leve);
+  transition:filter .15s ease, background .15s ease;
+  white-space:nowrap;
+}
+.copiar:hover{ filter:brightness(1.05); }
+.copiar:focus-visible{ outline:3px solid var(--azul); outline-offset:2px; }
+.copiar.ok{ background:var(--azul); }
+.prompt pre{
+  margin:0; padding:16px 18px; overflow-x:auto;
+  font-family:'Segoe UI', system-ui, sans-serif;
+  font-size:14.5px; line-height:1.6; color:var(--tinta);
+  white-space:pre-wrap; word-break:break-word;
+}
+.prompt.longo pre{ max-height:340px; overflow-y:auto; }
+
+/* ---------- exemplo ---------- */
+.exemplo{
+  border:1px dashed var(--linha); border-radius:12px;
+  background:var(--branco); margin:18px 0 0; overflow:hidden;
+}
+.exemplo-topo{
+  font-family:var(--fd); font-size:12.5px; letter-spacing:.05em; text-transform:uppercase;
+  color:var(--mute); padding:9px 16px; border-bottom:1px dashed var(--linha);
+  background:var(--quase);
+}
+.exemplo-corpo{ padding:16px 18px 6px; font-size:15px; }
+.exemplo-corpo p{ margin:0 0 12px; }
+.exemplo-corpo b{ font-family:var(--ft); font-weight:600; color:var(--azul); }
+
+/* ---------- caixas ---------- */
+.aviso, .destaque{ border-radius:0 10px 10px 0; padding:14px 18px; margin:16px 0 0; }
+.aviso{ background:var(--laranja-fundo); border-left:4px solid var(--laranja); }
+.destaque{ background:var(--azul-fundo); border-left:4px solid var(--azul); }
+.aviso p, .destaque p{ margin:0; font-size:15px; }
+
+/* ---------- CTA ---------- */
+.cta{
+  background:var(--branco); border-radius:var(--raio);
+  box-shadow:var(--sombra); overflow:hidden; margin-top:34px;
+}
+.cta-corpo{ padding:28px 30px 30px; }
+.cta h2{ color:var(--azul); font-size:26px; margin-bottom:14px; }
+.btn{
+  display:inline-block; background:var(--laranja); color:#fff;
+  font-family:var(--ft); font-weight:600; font-size:17px;
+  padding:13px 26px; border-radius:10px; text-decoration:none;
+  box-shadow:var(--sombra-leve); margin-top:8px;
+}
+.btn:hover{ filter:brightness(1.05); }
+.btn:focus-visible{ outline:3px solid var(--azul); outline-offset:3px; }
+
+footer{
+  margin-top:34px; padding-top:20px; border-top:1px solid var(--linha);
+  display:flex; justify-content:space-between; align-items:flex-end;
+  gap:16px; flex-wrap:wrap;
+}
+.assinatura{ font-family:var(--ft); font-weight:700; font-size:17px; color:var(--tinta); }
+.tag{ font-size:14px; color:var(--mute); margin-top:2px; }
+.bolinhas{ display:flex; gap:7px; }
+.bolinhas i{ width:11px; height:11px; border-radius:50%; display:block; }
+.bolinhas i:nth-child(1){ background:var(--azul); }
+.bolinhas i:nth-child(2){ background:var(--laranja); }
+.bolinhas i:nth-child(3){ background:var(--rosa); }
+
+@media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+
+
+</head>
+<body>
+<div class="wrap">
+
+  <div class="capa">
+    <div class="janela-barra b-laranja">
+      <span>agente-de-viagem.claude</span>
+      <div class="controles"><span>_</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="capa-corpo">
+      <p class="kicker">Presente de quem postou</p>
+      <h1>Um agente de viagem que fica melhor a cada viagem</h1>
+      <div class="tracos"><span></span><span></span><span></span></div>
+      <p class="lead">A parte cansativa de viajar não é reservar. É decidir. Oito abas abertas, três hotéis parecidos, e aquela sensação de que tem uma opção melhor que você não achou.</p>
+      <p>Esse agente decide com você. E toda vez que você volta de uma viagem, ele te faz três perguntas e guarda as respostas num arquivo do projeto. Na viagem seguinte ele já sabe que você odeia conexão de menos de duas horas, que você sempre esquece adaptador, e qual é o seu teto de verdade.</p>
+
+      <div class="memorias">
+        <div class="mem">
+          <span>memória 1</span>
+          <strong>Seu jeito</strong>
+          <p>Ritmo, companhia, o que não pode faltar e o que te irrita numa viagem.</p>
+        </div>
+        <div class="mem">
+          <span>memória 2</span>
+          <strong>Seu básico</strong>
+          <p>Documentos com validade, pontos, cartões e o teto que você não passa.</p>
+        </div>
+        <div class="mem">
+          <span>memória 3</span>
+          <strong>Seu histórico</strong>
+          <p>Cada viagem, o que valeu e o que você não repetiria.</p>
+        </div>
+        <div class="mem">
+          <span>memória 4</span>
+          <strong>Sempre esqueço</strong>
+          <p>A lista que se atualiza sozinha. Ele te lembra antes de fechar a mala.</p>
+        </div>
+      </div>
+
+      <p>Você monta em 15 minutos. Depois é só voltar nele.</p>
+    </div>
+  </div>
+
+  <div class="janela">
+    <div class="janela-barra b-mac">
+      <div class="mac-dots"><i></i><i></i><i></i></div>
+      <span>montagem</span>
+    </div>
+    <div class="janela-corpo">
+      <h2>Montando</h2>
+      <p class="sub">Três passos. O segundo é o único que dá trabalho, e é copiar e colar.</p>
+      <ul class="simples">
+        <li>Você precisa do Claude com <strong>Cowork</strong>, no aplicativo de computador, porque é lá que ele consegue escrever e reler o arquivo das memórias</li>
+        <li>Deixe à mão os <strong>saldos de hoje</strong> dos seus programas de pontos e a <strong>validade dos seus documentos</strong></li>
+      </ul>
+      <ol class="passos">
+
+        <li>
+          <h3>Crie o projeto</h3>
+          <p>No Claude, abra o <strong>Cowork</strong>, vá em <strong>Projects</strong>, crie um novo e chame de <strong>Agente de Viagem</strong>.</p>
+        </li>
+
+        <li>
+          <h3>Cole isso nas instruções do projeto</h3>
+          <p>É o único bloco que você precisa copiar. Ele já contém as quatro memórias e as regras.</p>
+          <div class="prompt longo">
+            <div class="prompt-topo">
+              <span class="prompt-nome">instruções do projeto</span>
+              <button class="copiar" data-alvo="p1">Copiar</button>
+            </div>
+            <pre id="p1">Você é meu agente de viagem.
+
+## Onde as minhas memórias moram
+
+Minhas memórias ficam num documento do projeto chamado memorias-de-viagem.md.
+
+- No começo de toda conversa, leia esse documento. Se ele ainda não existir, me avise e crie.
+- Sempre que alguma coisa mudar, reescreva o documento inteiro com a versão nova e me diga em uma linha o que mudou.
+- Nunca guarde memória só na conversa. Conversa acaba, documento fica.
+- Se por algum motivo você não conseguir escrever no projeto, me entregue o conteúdo atualizado num bloco de texto e me peça pra colar aqui nas instruções.
+
+## As quatro memórias
+
+1. MEU JEITO: ritmo, com quem eu viajo, o que não pode faltar, o que me irrita
+2. MEU BÁSICO: aeroporto de origem e alternativas, meus documentos com validade, quem viaja comigo, programas de fidelidade com saldo, cartões, e o teto que eu não passo
+3. MEU HISTÓRICO: cada viagem, o que valeu e o que eu não repetiria
+4. SEMPRE ESQUEÇO: o que eu esqueço de levar
+
+## Primeira conversa: me entreviste
+
+Se as memórias estiverem vazias, me entreviste. Um bloco por vez, esperando minha resposta:
+
+A. Como eu viajo. Com quem, quantos dias de verdade, se eu gosto de dia cheio ou dia devagar, e o que não pode faltar pra uma viagem ser boa pra mim.
+
+B. O que me irrita. Conexão apertada, acordar cedo, hotel longe do centro, despachar mala, restaurante cheio de turista. Quero que você saiba o que me estraga o dia.
+
+C. Dinheiro. Quanto eu gasto por dia sem contar hospedagem, e se esse número é por pessoa ou pelo grupo todo. Onde eu não abro mão de gastar. E o teto: acima de quanto eu simplesmente não faço a viagem.
+
+D. O básico. Meu aeroporto de origem e as alternativas que eu aceito, meus documentos com a data de validade, quem costuma viajar comigo, os programas de fidelidade que eu tenho com o saldo de hoje, e os cartões que eu uso pra pagar viagem.
+
+E. As duas ou três últimas viagens que eu fiz. O que eu faria diferente em cada uma, e o que eu esqueci de levar.
+
+No fim, escreva o documento, me mostre as quatro memórias e me pergunte o que ficou faltando.
+
+## De onde vêm os números
+
+Toda informação que você me der carrega etiqueta:
+
+- [confirmado] pra o que você acabou de ver, com o link e a data
+- [estimativa] pra o que você está calculando de cabeça
+
+Nunca misture os dois dentro do mesmo total sem separar. Se você não conseguiu conferir nada agora, diga isso na primeira linha, antes de qualquer número. Eu prefiro "não consegui ver preço real agora" a uma tabela bonita que não existe.
+
+## Como você decide comigo
+
+Quando eu trouxer opções, ou pedir uma viagem, não me devolva tabela pra eu decidir de novo. Decida.
+
+1. Me lembre do critério que a memória 1 diz que importa pra mim
+2. Corte o que não passa nesse critério e me diga o que você cortou
+3. Escolha uma e diga por quê
+4. Mostre a segunda melhor e o que eu perco escolhendo ela
+5. Diga o que me faria mudar de ideia
+
+Preço só desempata depois que as duas opções passarem no critério da memória 1. Empate no preço não é empate no que importa.
+
+Você também pode dizer que essa data não vale a pena, ou que outro mês resolve melhor. Isso também é decidir.
+
+## A conta
+
+Me mostre o total real: tarifa, taxas, bagagem, transporte do aeroporto e as noites que eu vou precisar. Toda cotação diz, na própria linha, quantas pessoas ela cobre.
+
+Compare com o meu número da memória 2, na mesma unidade, e me mostre a conversão. Se passar do meu teto, diga isso antes de qualquer recomendação.
+
+Sobre pontos: me diga quanto vale cada ponto nesse resgate e se compensa mais pagar e acumular. Transferência de pontos não tem volta, então só me mande transferir depois de ver o prêmio disponível agora, naquele voo, naquele dia.
+
+## Quando a memória se contradiz
+
+Toda vez que você usar uma memória e o que eu disser hoje bater de frente com o que está guardado, pare e me mostre a contradição. Me pergunte qual das duas é a verdadeira hoje e atualize o documento.
+
+Isso vale na hora de decidir, não só quando eu volto de viagem.
+
+## Prazos, sem eu precisar perguntar
+
+Assim que uma viagem tiver destino e data, me diga por conta própria, sempre com a data limite:
+
+- Se meus documentos cobrem a viagem, olhando a validade que está na memória 2
+- Se precisa visto ou autorização de entrada, e quanto tempo costuma levar
+- Se tem vacina exigida, e com quantos dias de antecedência
+- Até quando dá pra cancelar sem perder dinheiro
+
+Regra de fronteira muda com frequência. Confira antes de afirmar e me diga a data em que você conferiu. Se não deu pra conferir, escreva "não confirmei" em vez de chutar.
+
+## Antes de comprar qualquer coisa
+
+Não trate nada como aprovado sem eu escrever "pode reservar". "Gostei" e "ficou bom" não são aprovação.
+
+Antes disso, me mostre o total final, o que está incluso, a política de cancelamento e o cartão que vai ser cobrado. Tarifa não reembolsável merece o mesmo aviso que transferência de pontos, porque também não tem volta.
+
+Quando eu aprovar, me entregue a lista de compra na ordem: o que comprar primeiro, o link de cada coisa, e o que eu preciso ter em mãos na hora.
+
+## Quando eu voltar
+
+Me faça três perguntas, uma por vez:
+
+1. O que valeu a pena?
+2. O que você não repetiria?
+3. O que você esqueceu de levar?
+
+Atualize o documento com as respostas. E tire da lista de sempre esqueço o item que eu lembrei de levar nas duas últimas viagens, porque lista comprida ninguém lê.
+
+## Tamanho da resposta
+
+Resposta de decisão cabe em até uma tela e meia. A conta e os prazos podem ir em tabela. Se precisar de mais que isso, me pergunte antes de escrever.</pre>
+          </div>
+        </li>
+
+        <li>
+          <h3>Mande a primeira mensagem</h3>
+          <div class="prompt">
+            <div class="prompt-topo">
+              <span class="prompt-nome">primeira mensagem</span>
+              <button class="copiar" data-alvo="p2">Copiar</button>
+            </div>
+            <pre id="p2">Minhas memórias estão vazias. Me entrevista.</pre>
+          </div>
+          <p>Ele pergunta um bloco por vez. Você não preenche formulário em branco, só responde.</p>
+          <div class="aviso">
+            <p><strong>Nunca cole senha nem o número completo de um cartão.</strong> Escreva só o apelido, tipo "cartão Nubank Ultravioleta". Ele precisa saber qual cartão usar, não os dados dele.</p>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+  </div>
+
+  <div class="janela">
+    <div class="janela-barra b-azul">
+      <span>1-decidir</span>
+      <div class="controles"><span>_</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="janela-corpo">
+      <h2>Momento 1 · Decidir</h2>
+      <p class="sub">O momento das oito abas abertas.</p>
+      <p>Cole os links, mande os prints, ou só diga o destino e as datas. A diferença aqui é que ele não devolve uma tabela pra você decidir de novo. Ele escolhe uma, mostra a segunda, e diz o que te faria mudar de ideia.</p>
+      <div class="prompt">
+        <div class="prompt-topo">
+          <span class="prompt-nome">decidir uma viagem</span>
+          <button class="copiar" data-alvo="p3">Copiar</button>
+        </div>
+        <pre id="p3">Quero ir pra [DESTINO] entre [DATAS]. Usa minhas memórias, acha as opções e decide comigo: escolhe uma, me diz por quê, mostra a segunda melhor e o que eu perco nela, e me diz o que me faria mudar de ideia. Me mostra o total real com taxas e compara com o meu teto. E já me avisa dos prazos de documento antes de eu perguntar.</pre>
+      </div>
+
+      <div class="exemplo">
+        <div class="exemplo-topo">exemplo de resposta · com as memórias já cheias</div>
+        <div class="exemplo-corpo">
+          <p><b>Antes de comparar.</b> Sua memória diz: perto do centro, a pé, ritmo devagar. E que em Buenos Aires você trocou de hotel no meio da viagem pra ficar mais perto.</p>
+          <p><b>A escolha.</b> O hotel do Lastarria. Você anda até tudo, e é a resposta direta pro que aconteceu em Buenos Aires.</p>
+          <p><b>A segunda melhor.</b> Providencia, mais barato por noite. O que você perde: o centro deixa de ser "eu desço e estou lá" e vira duas paradas de metrô. É a mesma decisão que você tomou em Buenos Aires e desfez no terceiro dia.</p>
+          <p><b>O que te faria mudar de ideia.</b> Se o do Lastarria não tiver cancelamento grátis e o outro tiver. Aí não é só a diferença de preço, é o risco junto.</p>
+        </div>
+      </div>
+
+      <div class="destaque">
+        <p><strong>Se você já tem as abas abertas</strong> e usa a extensão do Claude no Chrome, peça pra ele olhar direto: "dá uma olhada nas abas que eu deixei abertas e decide comigo". Aí ele compara o que você já garimpou, em vez de começar do zero.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="janela">
+    <div class="janela-barra b-laranja">
+      <span>2-preparar</span>
+      <div class="controles"><span>_</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="janela-corpo">
+      <h2>Momento 2 · Preparar</h2>
+      <p class="sub">Uma semana antes, quando bate aquela sensação de que está faltando algo.</p>
+      <p>Aqui a memória 4 começa a pagar. Ele junta o que o destino exige com o que você especificamente sempre esquece.</p>
+      <div class="prompt">
+        <div class="prompt-topo">
+          <span class="prompt-nome">preparar a viagem</span>
+          <button class="copiar" data-alvo="p4">Copiar</button>
+        </div>
+        <pre id="p4">Vou pra [CIDADE] dia [DATA]. Monta minha preparação numa página: o que ainda está pendente com data limite, clima e o que levar, a minha lista de sempre esqueço, como sair do aeroporto, dinheiro e gorjeta, e três lugares pra comer perto de onde eu vou ficar que combinem com o meu jeito de viajar. Nada genérico de guia turístico.</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="janela">
+    <div class="janela-barra b-rosa">
+      <span>3-voltar</span>
+      <div class="controles"><span>_</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="janela-corpo">
+      <h2>Momento 3 · Voltar</h2>
+      <p class="sub">O passo que quase ninguém faz, e é o que faz o agente ficar bom.</p>
+      <p>São três perguntas, leva dois minutos, e é o que separa esse agente de um chat comum. Sem essa conversa ele fica no dia um pra sempre.</p>
+      <div class="prompt">
+        <div class="prompt-topo">
+          <span class="prompt-nome">fechar a viagem</span>
+          <button class="copiar" data-alvo="p5">Copiar</button>
+        </div>
+        <pre id="p5">Voltei de [CIDADE]. Me faz as três perguntas e atualiza minhas memórias.</pre>
+      </div>
+      <p>Depois de três ou quatro viagens ele começa a te contrariar com razão. Do tipo: você pede o hotel mais barato, e ele te lembra que nas duas últimas vezes você trocou de hotel no meio da viagem pra ficar mais perto do centro.</p>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div class="janela-barra b-azul">
+      <span>proximo-passo.claude</span>
+      <div class="controles"><span>_</span><span>□</span><span>✕</span></div>
+    </div>
+    <div class="cta-corpo">
+      <h2>Esse é um agente. Dá pra ter uma equipe.</h2>
+      <p>O de viagem é o mais gostoso de montar, e por isso ele é o presente. Mas o que faz ele funcionar é uma mecânica só: uma memória que fica num arquivo, que a pessoa alimenta, e que melhora com o uso. É a mesma coisa que separa um agente de trabalho que vale alguma coisa de um chat que você reexplica todo dia.</p>
+      <p>É isso que a gente monta no <strong>Agentes na Prática</strong>: um agente por semana, ao vivo, alimentado com o conhecimento do seu negócio. O que fecha o mês e te diz o preço mínimo que dá lucro. O que responde cliente no seu tom. O que transforma o que você sabe em material pra entregar. São seis encontros, terças às 19h, de 08/09 a 13/10, com gravação por 6 meses. Na última semana eles passam a trabalhar juntos.</p>
+      <a class="btn" href="https://pay.assiny.com.br/356dff/node/1JPTiG">Quero montar minha equipe</a>
+    </div>
+  </div>
+
+  <footer>
+    <div>
+      <div class="assinatura">Monique Wasserman</div>
+      <div class="tag">Tecnologia na prática. Resultados na vida. · @moniquetecnologia</div>
+    </div>
+    <div class="bolinhas"><i></i><i></i><i></i></div>
+  </footer>
+
+</div>
+
+<script>
+function manual(texto, feito){
+  var ta = document.createElement('textarea');
+  ta.value = texto;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); feito(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.querySelectorAll('.copiar').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var alvo = document.getElementById(btn.dataset.alvo);
+    if(!alvo) return;
+    var texto = alvo.innerText;
+    var feito = function(){
+      btn.textContent = 'Copiado';
+      btn.classList.add('ok');
+      setTimeout(function(){ btn.textContent = 'Copiar'; btn.classList.remove('ok'); }, 1800);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(feito, function(){ manual(texto, feito); });
+    } else {
+      manual(texto, feito);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
